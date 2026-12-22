@@ -1,0 +1,26 @@
+name: Create issue as Claude
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  id-token: write
+
+jobs:
+  create-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            ${{ github.repository }} に、次の内容の issue を gh issue create で1件だけ作成してください。ほかの操作はしないでください。
+
+            タイトル: subtotal の入力チェックを追加する
+            本文: src/cart.js の subtotal は price と quantity を確認せずに計算しているため、値が欠けていると結果が NaN になる。不正な値が渡されたときの扱い（エラーにするか、除外するか）を決めて、チェックを追加する。
+          claude_args: |
+            --permission-mode default
+            --allowedTools "Bash(gh issue create:*)"
